@@ -41434,39 +41434,6 @@ function isNativeSdkMode(sdkMode) {
   return sdkMode === SDKMode.ReactNative || sdkMode === SDKMode.Flutter;
 }
 
-// projects/shared-library/src/lib/utils/keyboard-visibility.ts
-var KEYBOARD_VISIBILITY_MESSAGE = "fasten:keyboard-visibility";
-function observeKeyboardVisibility(host, changed) {
-  const viewport = host.visualViewport;
-  if (!viewport)
-    return () => {
-    };
-  let width = host.innerWidth;
-  let fullHeight = Math.max(host.innerHeight, viewport.height * viewport.scale);
-  let previous;
-  const update = () => {
-    const visibleHeight = viewport.height * viewport.scale;
-    if (width !== host.innerWidth) {
-      width = host.innerWidth;
-      fullHeight = Math.max(host.innerHeight, visibleHeight);
-    } else {
-      fullHeight = Math.max(fullHeight, host.innerHeight, visibleHeight);
-    }
-    const visible = fullHeight - visibleHeight > Math.max(120, fullHeight * 0.15);
-    if (visible !== previous) {
-      previous = visible;
-      changed(visible);
-    }
-  };
-  viewport.addEventListener("resize", update);
-  host.addEventListener("resize", update);
-  update();
-  return () => {
-    viewport.removeEventListener("resize", update);
-    host.removeEventListener("resize", update);
-  };
-}
-
 // projects/shared-library/src/lib/shared-library.service.ts
 var SharedLibraryService = class _SharedLibraryService {
   constructor() {
@@ -81261,9 +81228,7 @@ function AppComponent_ng_container_16_Template(rf, ctx) {
   if (rf & 2) {
     const loadedPage_r3 = \u0275\u0275reference(5);
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275classProp("text-entry-active", ctx_r1.isKeyboardInputActive);
-    \u0275\u0275advance(2);
+    \u0275\u0275advance(3);
     \u0275\u0275property("ngIf", ctx_r1.loading)("ngIfElse", loadedPage_r3);
   }
 }
@@ -81303,9 +81268,6 @@ function AppComponent_ng_container_17_Template(rf, ctx) {
   }
 }
 var AppComponent = class _AppComponent {
-  get isKeyboardInputActive() {
-    return this.isTextEntryFocused && (this.parentKeyboardVisible ?? this.viewportKeyboardVisible ?? true);
-  }
   populateInputsFromWindowLocation() {
     let urlParams = new URLSearchParams(window.location.search);
     this.publicId = urlParams.get("public-id") || "";
@@ -81355,12 +81317,6 @@ var AppComponent = class _AppComponent {
     this.testApiMode = ApiMode.Test;
     this.headerConfig = __spreadValues({}, DEFAULT_EMBED_HEADER_CONFIG);
     this.closeConfirmationOpen = false;
-    this.isTextEntryFocused = false;
-    this.viewportKeyboardVisible = null;
-    this.parentKeyboardVisible = null;
-    this.destroyRef = inject(DestroyRef);
-    this.hostElement = inject(ElementRef);
-    this.inputVisibilityFrame = null;
     this.publicId = "";
     this.externalId = "";
     this.email = "";
@@ -81392,25 +81348,7 @@ var AppComponent = class _AppComponent {
     this.loading = true;
   }
   ngOnInit() {
-    const viewport = window.visualViewport;
-    const revealInput = () => this.scheduleFocusedInputVisibility();
-    viewport?.addEventListener("resize", revealInput);
-    viewport?.addEventListener("scroll", revealInput);
-    this.destroyRef.onDestroy(() => {
-      viewport?.removeEventListener("resize", revealInput);
-      viewport?.removeEventListener("scroll", revealInput);
-      if (this.inputVisibilityFrame !== null)
-        cancelAnimationFrame(this.inputVisibilityFrame);
-    });
-    this.destroyRef.onDestroy(observeKeyboardVisibility(window, (visible) => {
-      if (window.parent === window || visible || this.viewportKeyboardVisible !== null) {
-        this.viewportKeyboardVisible = visible;
-      }
-    }));
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      this.isTextEntryFocused = false;
-      this.updateHeaderConfig();
-    });
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.updateHeaderConfig());
     this.updateHeaderConfig();
     this.logger.info("QUERY STRING MAP", new URLSearchParams(window.location.search));
     this.populateInputsFromWindowLocation();
@@ -81744,46 +81682,8 @@ var AppComponent = class _AppComponent {
     this.activeHeaderRoute = route;
     this.headerConfig = __spreadValues(__spreadValues({}, DEFAULT_EMBED_HEADER_CONFIG), route.snapshot.data["header"]);
   }
-  handleTextEntryFocus(event) {
-    const target = event.type === "focusout" ? event.relatedTarget : event.target;
-    if (target instanceof HTMLInputElement) {
-      this.isTextEntryFocused = !target.readOnly && !target.disabled && target.inputMode !== "none" && ["text", "email", "password", "number", "tel", "search", "url"].includes(target.type);
-    } else if (target instanceof HTMLTextAreaElement) {
-      this.isTextEntryFocused = !target.readOnly && !target.disabled && target.inputMode !== "none";
-    } else {
-      this.isTextEntryFocused = target instanceof HTMLElement && target.isContentEditable;
-    }
-    this.scheduleFocusedInputVisibility();
-  }
-  scheduleFocusedInputVisibility() {
-    if (!this.isTextEntryFocused || !window.matchMedia("(max-width: 640px) and (pointer: coarse)").matches)
-      return;
-    if (this.inputVisibilityFrame !== null)
-      cancelAnimationFrame(this.inputVisibilityFrame);
-    this.inputVisibilityFrame = requestAnimationFrame(() => {
-      this.inputVisibilityFrame = null;
-      if (!this.isTextEntryFocused)
-        return;
-      const input2 = document.activeElement;
-      const scroller = this.hostElement.nativeElement.querySelector("#page-scroll-container");
-      if (!(input2 instanceof HTMLElement) || !scroller?.contains(input2))
-        return;
-      const bounds = scroller.getBoundingClientRect();
-      const field = input2.getBoundingClientRect();
-      const viewport = window.parent === window ? window.visualViewport : null;
-      const top = Math.max(bounds.top, viewport?.offsetTop || 0);
-      const bottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : window.innerHeight);
-      if (field.top < top || field.bottom > bottom) {
-        input2.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
-      }
-    });
-  }
   // postMessage registration, listen to events from the parent window
   receivePostMessage(event) {
-    if (event.source === window.parent && event.data?.type === KEYBOARD_VISIBILITY_MESSAGE && typeof event.data.visible === "boolean") {
-      this.parentKeyboardVisible = event.data.visible;
-      return;
-    }
     this.logger.debug("received client-event from parent window", event);
   }
   sendPostMessage(eventPayload) {
@@ -81819,13 +81719,7 @@ var AppComponent = class _AppComponent {
   static {
     this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _AppComponent, selectors: [["app-root"]], hostBindings: function AppComponent_HostBindings(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275listener("focusin", function AppComponent_focusin_HostBindingHandler($event) {
-          return ctx.handleTextEntryFocus($event);
-        })("focusout", function AppComponent_focusout_HostBindingHandler($event) {
-          return ctx.handleTextEntryFocus($event);
-        })("resize", function AppComponent_resize_HostBindingHandler() {
-          return ctx.scheduleFocusedInputVisibility();
-        }, false, \u0275\u0275resolveWindow)("message", function AppComponent_message_HostBindingHandler($event) {
+        \u0275\u0275listener("message", function AppComponent_message_HostBindingHandler($event) {
           return ctx.receivePostMessage($event);
         }, false, \u0275\u0275resolveWindow);
       }
@@ -81868,7 +81762,7 @@ var AppComponent = class _AppComponent {
         });
         \u0275\u0275text(15, " Close ");
         \u0275\u0275elementEnd()()();
-        \u0275\u0275template(16, AppComponent_ng_container_16_Template, 7, 4, "ng-container", 8)(17, AppComponent_ng_container_17_Template, 16, 1, "ng-container", 8);
+        \u0275\u0275template(16, AppComponent_ng_container_16_Template, 7, 2, "ng-container", 8)(17, AppComponent_ng_container_17_Template, 16, 1, "ng-container", 8);
       }
       if (rf & 2) {
         let tmp_3_0;
@@ -81898,11 +81792,11 @@ var AppComponent = class _AppComponent {
       FdkLogoComponent,
       HealthSystemSearchSkeletonComponent,
       WelcomeSkeletonComponent
-    ], styles: ["\n\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: min(100dvh, 800px);\n  max-height: 800px;\n  min-height: 0;\n  overflow: hidden;\n}\n#widget-container[_ngcontent-%COMP%] {\n  box-sizing: border-box;\n  flex: 1 1 auto;\n  width: 100%;\n  height: auto;\n  max-height: 800px;\n  min-height: 0;\n  overflow-x: hidden;\n  overflow-y: hidden;\n}\n#page-scroll-container[_ngcontent-%COMP%] {\n  display: flex;\n  flex: 1 1 auto;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  padding: 3px;\n  overflow-x: hidden;\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  -webkit-overflow-scrolling: touch;\n}\n#widget-container[_ngcontent-%COMP%]    > fdk-footer[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n@media (max-width: 640px) and (pointer: coarse) {\n  #widget-container.text-entry-active[_ngcontent-%COMP%]    > fdk-footer[_ngcontent-%COMP%] {\n    display: none;\n  }\n}\n#page-scroll-container[_ngcontent-%COMP%]:has(app-health-system-search, app-health-system-search-skeleton) {\n  scrollbar-width: none;\n}\n#page-scroll-container[_ngcontent-%COMP%]:has(app-health-system-search, app-health-system-search-skeleton)::-webkit-scrollbar {\n  display: none;\n}\n/*# sourceMappingURL=app.component.css.map */"] });
+    ], styles: ["\n\n[_nghost-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  height: min(100dvh, 800px);\n  max-height: 800px;\n  min-height: 0;\n  overflow: hidden;\n}\n#widget-container[_ngcontent-%COMP%] {\n  box-sizing: border-box;\n  flex: 1 1 auto;\n  width: 100%;\n  height: auto;\n  max-height: 800px;\n  min-height: 0;\n  overflow-x: hidden;\n  overflow-y: hidden;\n}\n#page-scroll-container[_ngcontent-%COMP%] {\n  display: flex;\n  flex: 1 1 auto;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  padding: 3px;\n  overflow-x: hidden;\n  overflow-y: auto;\n  overscroll-behavior-y: contain;\n  -webkit-overflow-scrolling: touch;\n}\n#widget-container[_ngcontent-%COMP%]    > fdk-footer[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n#page-scroll-container[_ngcontent-%COMP%]:has(app-health-system-search, app-health-system-search-skeleton) {\n  scrollbar-width: none;\n}\n#page-scroll-container[_ngcontent-%COMP%]:has(app-health-system-search, app-health-system-search-skeleton)::-webkit-scrollbar {\n  display: none;\n}\n/*# sourceMappingURL=app.component.css.map */"] });
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/app.component.ts", lineNumber: 72 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(AppComponent, { className: "AppComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/app.component.ts", lineNumber: 70 });
 })();
 
 // projects/fasten-connect-stitch-embed/src/app/utils/test-identities.ts
@@ -84954,7 +84848,7 @@ var HealthSystemSearchComponent = class _HealthSystemSearchComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HealthSystemSearchComponent, selectors: [["app-health-system-search"]], decls: 14, vars: 17, consts: [["id", "step-search"], ["class", "p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50", "role", "alert", 4, "ngIf"], ["id", "search-controls", 1, "space-y-2"], [1, "flex", "items-end", "gap-2"], ["id", "search-input", "type", "search", "label", "Search for your health system", "placeholder", "Search providers...", 1, "flex-1", 3, "ngModelChange", "keyup", "hideLabel", "ngModel"], ["id", "search-filters", "icon", "filter", "aria-label", "Show filters", "variant", "primary", 3, "click"], ["type", "button", "id", "search-by-location", "aria-label", "Search using current location", "class", "inline-flex items-center gap-1 fdk-type-paragraph-s text-fdk-accent hover:text-[#5B47FB] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed", 3, "disabled", "click", 4, "ngIf"], ["id", "filters-overlay", "class", "filters-drawer-overlay", 3, "click", 4, "ngIf"], ["id", "search-results", "infiniteScroll", "", 1, "flex", "flex-col", "gap-fdk-xxs", "mt-fdk-m", 3, "scrolled", "infiniteScrollDistance", "infiniteScrollThrottle", "infiniteScrollContainer", "fromRoot", "scrollWindow"], ["variant", "more", 3, "title", "highlights", "location", "initials", "logo", "click", 4, "ngFor", "ngForOf"], [3, "showControls", 4, "ngIf"], [4, "ngIf"], ["role", "alert", 1, "p-4", "mb-4", "text-sm", "text-yellow-800", "rounded-lg", "bg-yellow-50"], [1, "underline", 3, "routerLink"], ["type", "button", "id", "search-by-location", "aria-label", "Search using current location", 1, "inline-flex", "items-center", "gap-1", "fdk-type-paragraph-s", "text-fdk-accent", "hover:text-[#5B47FB]", "focus:outline-none", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["name", "location-off"], ["id", "filters-overlay", 1, "filters-drawer-overlay", 3, "click"], ["id", "filters-container", "role", "dialog", "aria-modal", "true", "aria-labelledby", "filters-title", 1, "filters-drawer", "space-y-4", 3, "click"], ["id", "filters-title", 1, "fdk-type-heading-3", "text-fdk-primary"], [1, "relative"], ["id", "state-filter", "label", "State", 3, "ngModelChange", "options", "ngModel"], ["id", "sort-filter", "label", "Sort by", 3, "ngModelChange", "options", "ngModel"], ["class", "relative", 4, "ngIf"], ["id", "zipcode-input", "type", "text", "label", "ZIP code", "placeholder", "Enter your zipcode", 3, "ngModelChange", "hideLabel", "ngModel"], ["type", "button", "id", "sort-by-location", "aria-label", "Sort using current location", "class", "absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-[#5B47FB] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed", 3, "disabled", "click", 4, "ngIf"], ["type", "button", "id", "sort-by-location", "aria-label", "Sort using current location", 1, "absolute", "inset-y-0", "right-0", "flex", "items-center", "px-3", "text-gray-500", "hover:text-[#5B47FB]", "focus:outline-none", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["xmlns", "http://www.w3.org/2000/svg", "width", "24", "height", "24", "viewBox", "0 0 24 24", "fill", "none", "stroke", "currentColor", "stroke-width", "2", "stroke-linecap", "round", "stroke-linejoin", "round", 1, "w-5", "h-5"], ["d", "M12 21c-3.6-4-6-7-6-9a6 6 0 1 1 12 0c0 2-2.4 5-6 9z"], ["cx", "12", "cy", "12", "r", "1"], ["variant", "more", 3, "click", "title", "highlights", "location", "initials", "logo"], [3, "showControls"], [1, "flex", "justify-center", "mt-fdk-xl"], ["name", "empty"], [1, "fdk-type-heading-3", "text-fdk-primary", "mt-fdk-m", "text-center"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "flex", "justify-center", "mt-fdk-m"], ["type", "button", "variant", "secondary", 3, "routerLink"]], template: function HealthSystemSearchComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _HealthSystemSearchComponent, selectors: [["app-health-system-search"]], decls: 14, vars: 17, consts: [["id", "step-search"], ["class", "p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50", "role", "alert", 4, "ngIf"], ["id", "search-controls", 1, "space-y-2"], [1, "flex", "items-end", "gap-2"], ["id", "search-input", "type", "search", "label", "Search for your health system", "placeholder", "Search providers", 1, "flex-1", 3, "ngModelChange", "keyup", "hideLabel", "ngModel"], ["id", "search-filters", "icon", "filter", "aria-label", "Show filters", "variant", "primary", 3, "click"], ["type", "button", "id", "search-by-location", "aria-label", "Search using current location", "class", "inline-flex items-center gap-1 fdk-type-paragraph-s text-fdk-accent hover:text-[#5B47FB] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed", 3, "disabled", "click", 4, "ngIf"], ["id", "filters-overlay", "class", "filters-drawer-overlay", 3, "click", 4, "ngIf"], ["id", "search-results", "infiniteScroll", "", 1, "flex", "flex-col", "gap-fdk-xxs", "mt-fdk-m", 3, "scrolled", "infiniteScrollDistance", "infiniteScrollThrottle", "infiniteScrollContainer", "fromRoot", "scrollWindow"], ["variant", "more", 3, "title", "highlights", "location", "initials", "logo", "click", 4, "ngFor", "ngForOf"], [3, "showControls", 4, "ngIf"], [4, "ngIf"], ["role", "alert", 1, "p-4", "mb-4", "text-sm", "text-yellow-800", "rounded-lg", "bg-yellow-50"], [1, "underline", 3, "routerLink"], ["type", "button", "id", "search-by-location", "aria-label", "Search using current location", 1, "inline-flex", "items-center", "gap-1", "fdk-type-paragraph-s", "text-fdk-accent", "hover:text-[#5B47FB]", "focus:outline-none", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["name", "location-off"], ["id", "filters-overlay", 1, "filters-drawer-overlay", 3, "click"], ["id", "filters-container", "role", "dialog", "aria-modal", "true", "aria-labelledby", "filters-title", 1, "filters-drawer", "space-y-4", 3, "click"], ["id", "filters-title", 1, "fdk-type-heading-3", "text-fdk-primary"], [1, "relative"], ["id", "state-filter", "label", "State", 3, "ngModelChange", "options", "ngModel"], ["id", "sort-filter", "label", "Sort by", 3, "ngModelChange", "options", "ngModel"], ["class", "relative", 4, "ngIf"], ["id", "zipcode-input", "type", "text", "label", "ZIP code", "placeholder", "Enter your zipcode", 3, "ngModelChange", "hideLabel", "ngModel"], ["type", "button", "id", "sort-by-location", "aria-label", "Sort using current location", "class", "absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-[#5B47FB] focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed", 3, "disabled", "click", 4, "ngIf"], ["type", "button", "id", "sort-by-location", "aria-label", "Sort using current location", 1, "absolute", "inset-y-0", "right-0", "flex", "items-center", "px-3", "text-gray-500", "hover:text-[#5B47FB]", "focus:outline-none", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "click", "disabled"], ["xmlns", "http://www.w3.org/2000/svg", "width", "24", "height", "24", "viewBox", "0 0 24 24", "fill", "none", "stroke", "currentColor", "stroke-width", "2", "stroke-linecap", "round", "stroke-linejoin", "round", 1, "w-5", "h-5"], ["d", "M12 21c-3.6-4-6-7-6-9a6 6 0 1 1 12 0c0 2-2.4 5-6 9z"], ["cx", "12", "cy", "12", "r", "1"], ["variant", "more", 3, "click", "title", "highlights", "location", "initials", "logo"], [3, "showControls"], [1, "flex", "justify-center", "mt-fdk-xl"], ["name", "empty"], [1, "fdk-type-heading-3", "text-fdk-primary", "mt-fdk-m", "text-center"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "flex", "justify-center", "mt-fdk-m"], ["type", "button", "variant", "secondary", 3, "routerLink"]], template: function HealthSystemSearchComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 0);
         \u0275\u0275template(1, HealthSystemSearchComponent_div_1_Template, 7, 1, "div", 1);
