@@ -81818,7 +81818,7 @@ var TEST_IDENTITY_EMAILS = Object.freeze(Object.keys(TEST_IDENTITY_PHONE_NUMBERS
 function VaultProfileSigninComponent_ng_container_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275text(1, " Create an account with your email address to access your health records via Clear. ");
+    \u0275\u0275text(1, " Create an account with your email address to access your health records via Clear or ID.me. ");
     \u0275\u0275elementContainerEnd();
   }
 }
