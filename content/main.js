@@ -5494,6 +5494,623 @@ var require_lodash = __commonJS({
   }
 });
 
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/assert.js
+var require_assert = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/assert.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    function assert(condition, message2) {
+      if (!condition) {
+        throw new Error(message2);
+      }
+    }
+    exports.default = assert;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/assert-valid-user-options.js
+var require_assert_valid_user_options = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/assert-valid-user-options.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var assert_1 = __importDefault(require_assert());
+    function assertValidUserOptions(options) {
+      (0, assert_1.default)(typeof options.email === "string", "email must be a string");
+      (0, assert_1.default)(Array.isArray(options.domains), "domains must be an array");
+      (0, assert_1.default)(Array.isArray(options.topLevelDomains), "topLevelDomains must be an array");
+      (0, assert_1.default)(Array.isArray(options.secondLevelDomains), "secondLevelDomains must be an array");
+      (0, assert_1.default)(typeof options.distanceFunction === "function", "distanceFunction must be a function");
+    }
+    exports.default = assertValidUserOptions;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/fuzzy-detection/sift3-distance.js
+var require_sift3_distance = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/fuzzy-detection/sift3-distance.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    function sift3Distance(s1, s2) {
+      if (s1 == null || s1.length === 0) {
+        if (s2 == null || s2.length === 0) {
+          return 0;
+        } else {
+          return s2.length;
+        }
+      }
+      if (s2 == null || s2.length === 0) {
+        return s1.length;
+      }
+      let c = 0;
+      let offset1 = 0;
+      let offset2 = 0;
+      let lcs = 0;
+      const maxOffset = 5;
+      while (c + offset1 < s1.length && c + offset2 < s2.length) {
+        if (s1.charAt(c + offset1) == s2.charAt(c + offset2)) {
+          lcs++;
+        } else {
+          offset1 = 0;
+          offset2 = 0;
+          for (let i = 0; i < maxOffset; i++) {
+            if (c + i < s1.length && s1.charAt(c + i) == s2.charAt(c)) {
+              offset1 = i;
+              break;
+            }
+            if (c + i < s2.length && s1.charAt(c) == s2.charAt(c + i)) {
+              offset2 = i;
+              break;
+            }
+          }
+        }
+        c++;
+      }
+      return (s1.length + s2.length) / 2 - lcs;
+    }
+    exports.default = sift3Distance;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/config/index.js
+var require_config = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/config/index.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    exports.POPULAR_TLDS = exports.POPULAR_SLDS = exports.POPULAR_DOMAINS = exports.KNOWN_UNSUGGESTED_DOMAINS = exports.DEFAULT_CONFIG = void 0;
+    var sift3_distance_1 = __importDefault(require_sift3_distance());
+    var POPULAR_DOMAINS = [
+      "msn.com",
+      "bellsouth.net",
+      "telus.net",
+      "comcast.net",
+      "optusnet.com.au",
+      "earthlink.net",
+      "qq.com",
+      "sky.com",
+      "icloud.com",
+      "sympatico.ca",
+      "googlemail.com",
+      "att.net",
+      "xtra.co.nz",
+      "web.de",
+      "cox.net",
+      "gmail.com",
+      "ymail.com",
+      "aim.com",
+      "rogers.com",
+      "verizon.net",
+      "rocketmail.com",
+      "optonline.net",
+      "sbcglobal.net",
+      // aol
+      "aol.com",
+      "aim.com",
+      "me.com",
+      "mac.com",
+      "btinternet.com",
+      "charter.net",
+      "shaw.ca",
+      "hey.com",
+      // Proton
+      "proton.me",
+      "pm.me",
+      "protonmail.com",
+      "zoho.com",
+      "yandex.com",
+      "titan.email"
+    ];
+    exports.POPULAR_DOMAINS = POPULAR_DOMAINS;
+    var POPULAR_TLDS2 = [
+      "com",
+      "com.au",
+      "com.tw",
+      "co",
+      "ca",
+      "co.nz",
+      "co.uk",
+      "de",
+      "fr",
+      "it",
+      "ru",
+      "org",
+      "edu",
+      "gov",
+      "jp",
+      "nl",
+      "kr",
+      "se",
+      "eu",
+      "ie",
+      "co.il",
+      "il",
+      "net.il",
+      "org.il",
+      "ac.il",
+      "gov.il",
+      "us",
+      "at",
+      "be",
+      "dk",
+      "hk",
+      "es",
+      "gr",
+      "ch",
+      "no",
+      "cz",
+      "net",
+      "net.au",
+      "info",
+      "biz",
+      "mil",
+      "co.jp",
+      "sg",
+      "hu",
+      "uk",
+      "sk",
+      // Country specific popular domains
+      "ar",
+      "cf",
+      "cl",
+      "cn",
+      "ga",
+      "gq",
+      "ir",
+      "ml",
+      "mx",
+      "nu",
+      "nz",
+      "ph",
+      "pl",
+      "ro",
+      "tk",
+      "tw",
+      "ua",
+      "vg",
+      "ws",
+      "xn",
+      "za",
+      // popular TLDs that startup use in 2022
+      // https://thewebsiteflip.com/domains/funded-startup-brands-2021/#:~:text=from%20the%20data.-,1.,TLDs%20for%20the%20foreseeable%20future.
+      // https://martijnoud.com/most-popular-tld-crypto/
+      "app",
+      "au",
+      "ai",
+      "biz",
+      "br",
+      "blog",
+      "cloud",
+      "club",
+      "cc",
+      "de",
+      "dev",
+      "digital",
+      "fi",
+      "finance",
+      "id",
+      "in",
+      "io",
+      "me",
+      "mobi",
+      "network",
+      "pw",
+      "so",
+      "xyz",
+      "software",
+      "to",
+      "tech",
+      "tv",
+      "website"
+    ];
+    exports.POPULAR_TLDS = POPULAR_TLDS2;
+    var KNOWN_UNSUGGESTED_DOMAINS = ["mail.com"];
+    exports.KNOWN_UNSUGGESTED_DOMAINS = KNOWN_UNSUGGESTED_DOMAINS;
+    var POPULAR_SLDS = ["yahoo", "hotmail", "live", "outlook"];
+    exports.POPULAR_SLDS = POPULAR_SLDS;
+    var DEFAULT_CONFIG = {
+      domainThreshold: 2,
+      domains: POPULAR_DOMAINS,
+      secondLevelThreshold: 2,
+      secondLevelDomains: POPULAR_SLDS,
+      topLevelThreshold: 2,
+      topLevelDomains: POPULAR_TLDS2,
+      distanceFunction: sift3_distance_1.default
+    };
+    exports.DEFAULT_CONFIG = DEFAULT_CONFIG;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/encode-email.js
+var require_encode_email = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/encode-email.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    function encodeEmail(email) {
+      let encoded;
+      try {
+        encoded = encodeURI(email);
+      } catch (_a) {
+        return void 0;
+      }
+      const result = encoded.replace(/%20/g, " ").replace(/%25/g, "%").replace(/%5E/g, "^").replace(/%60/g, "`").replace(/%7B/g, "{").replace(/%7C/g, "|").replace(/%7D/g, "}");
+      return result;
+    }
+    exports.default = encodeEmail;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/find-closest-domain.js
+var require_find_closest_domain = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/find-closest-domain.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    function findClosestDomain(opts) {
+      const {
+        domain,
+        domains,
+        distanceFunction,
+        threshold,
+        preferred
+      } = opts;
+      let dist;
+      let score;
+      let minScore = Infinity;
+      let minDist = Infinity;
+      let closestDomain = null;
+      if (!domain || !domains) {
+        return void 0;
+      }
+      for (let i = 0; i < domains.length; i++) {
+        if (domain === domains[i]) {
+          return domain;
+        }
+        dist = distanceFunction(domain, domains[i]);
+        if (preferred && dist > threshold) {
+          continue;
+        }
+        score = preferred && domains[i] === preferred.domain ? dist - preferred.bias : dist;
+        if (score < minScore) {
+          minScore = score;
+          minDist = dist;
+          closestDomain = domains[i];
+        }
+      }
+      if (minDist <= threshold && closestDomain !== null) {
+        return closestDomain;
+      } else {
+        return void 0;
+      }
+    }
+    exports.default = findClosestDomain;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/trim.js
+var require_trim = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/trim.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var WHITESPACE_PATTERN = /\s/;
+    function trim(str) {
+      if (str.trim) {
+        return str.trim();
+      }
+      return right(left(str));
+    }
+    function left(str) {
+      if (str.trimLeft) return str.trimLeft();
+      return str.replace(/^\s\s*/, "");
+    }
+    function right(str) {
+      if (str.trimRight) return str.trimRight();
+      let i = str.length;
+      while (WHITESPACE_PATTERN.test(str.charAt(--i))) ;
+      return str.slice(0, i + 1);
+    }
+    exports.default = trim;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/parse-email.js
+var require_parse_email = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/parse-email.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var trim_1 = __importDefault(require_trim());
+    var MINIUM_EMAIL_PARTS = 2;
+    function parseEmail(emailStr) {
+      const email = (0, trim_1.default)(emailStr);
+      const parts = email.split("@");
+      if (parts.length < MINIUM_EMAIL_PARTS) {
+        return false;
+      }
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i] === "") {
+          return false;
+        }
+      }
+      let sld = "";
+      let tld = "";
+      const domain = parts.pop();
+      const domainParts = domain.split(".");
+      if (domainParts.length === 0) {
+        return false;
+      } else if (domainParts.length == 1) {
+        tld = domainParts[0];
+      } else {
+        sld = domainParts[0];
+        for (let j = 1; j < domainParts.length; j++) {
+          tld += domainParts[j] + ".";
+        }
+        tld = tld.substring(0, tld.length - 1);
+      }
+      return {
+        topLevelDomain: tld,
+        secondLevelDomain: sld,
+        domain,
+        address: parts.join("@")
+      };
+    }
+    exports.default = parseEmail;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/suggest-email.js
+var require_suggest_email = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/suggest-email.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var config_1 = require_config();
+    var encode_email_1 = __importDefault(require_encode_email());
+    var find_closest_domain_1 = __importDefault(require_find_closest_domain());
+    var parse_email_1 = __importDefault(require_parse_email());
+    var PREFERRED_TLD = {
+      domain: "com",
+      bias: 0.75
+    };
+    var MAX_INPUT_LENGTH = 320;
+    function suggestEmail(opts) {
+      if (opts.email.length > MAX_INPUT_LENGTH) {
+        return void 0;
+      }
+      const encodedEmail = (0, encode_email_1.default)(opts.email.toLowerCase());
+      if (encodedEmail === void 0) {
+        return void 0;
+      }
+      const email = (0, parse_email_1.default)(encodedEmail);
+      if (!email) {
+        return void 0;
+      }
+      if (config_1.KNOWN_UNSUGGESTED_DOMAINS.indexOf(email.domain) !== -1) {
+        return void 0;
+      }
+      const {
+        domains,
+        domainThreshold,
+        distanceFunction,
+        secondLevelDomains,
+        topLevelDomains
+      } = opts;
+      if (secondLevelDomains && topLevelDomains) {
+        if (secondLevelDomains.indexOf(email.secondLevelDomain) !== -1 && topLevelDomains.indexOf(email.topLevelDomain) !== -1) {
+          return void 0;
+        }
+      }
+      let closestDomain = (0, find_closest_domain_1.default)({
+        domain: email.domain,
+        domains,
+        distanceFunction,
+        threshold: domainThreshold
+      });
+      if (closestDomain) {
+        if (closestDomain == email.domain) {
+          return void 0;
+        } else {
+          return {
+            address: email.address,
+            domain: closestDomain,
+            full: email.address + "@" + closestDomain
+          };
+        }
+      }
+      const closestSecondLevelDomain = (0, find_closest_domain_1.default)({
+        domain: email.secondLevelDomain,
+        domains: secondLevelDomains,
+        distanceFunction,
+        threshold: opts.secondLevelThreshold
+      });
+      const closestTopLevelDomain = (0, find_closest_domain_1.default)({
+        domain: email.topLevelDomain,
+        domains: topLevelDomains,
+        distanceFunction,
+        threshold: opts.topLevelThreshold,
+        // .com is far more common than .co/.cn/.ca, so typos like ".con" or ".cin"
+        // should resolve to it when it is a near tie.
+        preferred: topLevelDomains.indexOf("com") !== -1 ? PREFERRED_TLD : void 0
+      });
+      if (email.domain) {
+        closestDomain = email.domain;
+        let rtrn = false;
+        if (closestSecondLevelDomain && closestSecondLevelDomain != email.secondLevelDomain) {
+          closestDomain = closestDomain.replace(email.secondLevelDomain, closestSecondLevelDomain);
+          rtrn = true;
+        }
+        if (closestTopLevelDomain && closestTopLevelDomain != email.topLevelDomain && email.secondLevelDomain !== "") {
+          closestDomain = closestDomain.slice(0, closestDomain.length - email.topLevelDomain.length) + closestTopLevelDomain;
+          rtrn = true;
+        }
+        if (rtrn) {
+          return {
+            address: email.address,
+            domain: closestDomain,
+            full: email.address + "@" + closestDomain
+          };
+        }
+      }
+      return void 0;
+    }
+    exports.default = suggestEmail;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/helpers/get-options.js
+var require_get_options = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/helpers/get-options.js"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var config_1 = require_config();
+    function getOptions2(userOptions) {
+      return {
+        email: userOptions.email,
+        domains: userOptions.domains || config_1.DEFAULT_CONFIG.domains,
+        topLevelDomains: userOptions.topLevelDomains || config_1.DEFAULT_CONFIG.topLevelDomains,
+        secondLevelDomains: userOptions.secondLevelDomains || config_1.DEFAULT_CONFIG.secondLevelDomains,
+        distanceFunction: userOptions.distanceFunction || config_1.DEFAULT_CONFIG.distanceFunction,
+        domainThreshold: userOptions.domainThreshold || config_1.DEFAULT_CONFIG.domainThreshold,
+        secondLevelThreshold: userOptions.secondLevelThreshold || config_1.DEFAULT_CONFIG.secondLevelThreshold,
+        topLevelThreshold: userOptions.topLevelThreshold || config_1.DEFAULT_CONFIG.topLevelThreshold,
+        suggested: userOptions.suggested || void 0,
+        empty: userOptions.empty || void 0
+      };
+    }
+    exports.default = getOptions2;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/lib/run.js
+var require_run = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/lib/run.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    var assert_valid_user_options_1 = __importDefault(require_assert_valid_user_options());
+    var suggest_email_1 = __importDefault(require_suggest_email());
+    var get_options_1 = __importDefault(require_get_options());
+    function run2(userOptions) {
+      const options = (0, get_options_1.default)(userOptions);
+      (0, assert_valid_user_options_1.default)(options || {});
+      const email = (0, suggest_email_1.default)(options);
+      if (!email && userOptions.empty) {
+        userOptions.empty();
+      }
+      if (email && userOptions.suggested) {
+        userOptions.suggested(email);
+      }
+      return email;
+    }
+    exports.default = run2;
+  }
+});
+
+// node_modules/@zootools/email-spell-checker/dist/index.js
+var require_dist = __commonJS({
+  "node_modules/@zootools/email-spell-checker/dist/index.js"(exports) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true
+    });
+    exports.POPULAR_TLDS = exports.POPULAR_SLDS = exports.POPULAR_DOMAINS = exports.run = void 0;
+    var run_1 = __importDefault(require_run());
+    exports.run = run_1.default;
+    var config_1 = require_config();
+    Object.defineProperty(exports, "POPULAR_DOMAINS", {
+      enumerable: true,
+      get: function() {
+        return config_1.POPULAR_DOMAINS;
+      }
+    });
+    Object.defineProperty(exports, "POPULAR_SLDS", {
+      enumerable: true,
+      get: function() {
+        return config_1.POPULAR_SLDS;
+      }
+    });
+    Object.defineProperty(exports, "POPULAR_TLDS", {
+      enumerable: true,
+      get: function() {
+        return config_1.POPULAR_TLDS;
+      }
+    });
+    var MailSpellChecker = {
+      run: run_1.default,
+      POPULAR_DOMAINS: config_1.POPULAR_DOMAINS,
+      POPULAR_SLDS: config_1.POPULAR_SLDS,
+      POPULAR_TLDS: config_1.POPULAR_TLDS
+    };
+    exports.default = MailSpellChecker;
+  }
+});
+
 // node_modules/@angular/core/fesm2022/primitives/signals.mjs
 function defaultEquals(a, b) {
   return Object.is(a, b);
@@ -5890,7 +6507,7 @@ function createWatch(fn, schedule, allowSignalWrites) {
       node2.cleanupFn = NOOP_CLEANUP_FN;
     }
   }
-  const run = () => {
+  const run2 = () => {
     if (node.fn === null) {
       return;
     }
@@ -5913,7 +6530,7 @@ function createWatch(fn, schedule, allowSignalWrites) {
   };
   node.ref = {
     notify: () => consumerMarkDirty(node),
-    run,
+    run: run2,
     cleanup: () => node.cleanupFn(),
     destroy: () => destroyWatchNode(node),
     [SIGNAL]: node
@@ -70146,6 +70763,284 @@ function lengthOrSize(value) {
 var NG_VALIDATORS = new InjectionToken(ngDevMode ? "NgValidators" : "");
 var NG_ASYNC_VALIDATORS = new InjectionToken(ngDevMode ? "NgAsyncValidators" : "");
 var EMAIL_REGEXP = /^(?=.{1,254}$)(?=.{1,64}@)[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+var Validators = class {
+  /**
+   * @description
+   * Validator that requires the control's value to be greater than or equal to the provided number.
+   *
+   * @usageNotes
+   *
+   * ### Validate against a minimum of 3
+   *
+   * ```ts
+   * const control = new FormControl(2, Validators.min(3));
+   *
+   * console.log(control.errors); // {min: {min: 3, actual: 2}}
+   * ```
+   *
+   * @returns A validator function that returns an error map with the
+   * `min` property if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static min(min) {
+    return minValidator(min);
+  }
+  /**
+   * @description
+   * Validator that requires the control's value to be less than or equal to the provided number.
+   *
+   * @usageNotes
+   *
+   * ### Validate against a maximum of 15
+   *
+   * ```ts
+   * const control = new FormControl(16, Validators.max(15));
+   *
+   * console.log(control.errors); // {max: {max: 15, actual: 16}}
+   * ```
+   *
+   * @returns A validator function that returns an error map with the
+   * `max` property if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static max(max) {
+    return maxValidator(max);
+  }
+  /**
+   * @description
+   * Validator that requires the control have a non-empty value.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field is non-empty
+   *
+   * ```ts
+   * const control = new FormControl('', Validators.required);
+   *
+   * console.log(control.errors); // {required: true}
+   * ```
+   *
+   * @returns An error map with the `required` property
+   * if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static required(control) {
+    return requiredValidator(control);
+  }
+  /**
+   * @description
+   * Validator that requires the control's value be true. This validator is commonly
+   * used for required checkboxes.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field value is true
+   *
+   * ```ts
+   * const control = new FormControl('some value', Validators.requiredTrue);
+   *
+   * console.log(control.errors); // {required: true}
+   * ```
+   *
+   * @returns An error map that contains the `required` property
+   * set to `true` if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static requiredTrue(control) {
+    return requiredTrueValidator(control);
+  }
+  /**
+   * @description
+   * Validator that requires the control's value pass an email validation test.
+   *
+   * Tests the value using a [regular
+   * expression](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions)
+   * pattern suitable for common use cases. The pattern is based on the definition of a valid email
+   * address in the [WHATWG HTML
+   * specification](https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address) with
+   * some enhancements to incorporate more RFC rules (such as rules related to domain names and the
+   * lengths of different parts of the address).
+   *
+   * The differences from the WHATWG version include:
+   * - Disallow `local-part` (the part before the `@` symbol) to begin or end with a period (`.`).
+   * - Disallow `local-part` to be longer than 64 characters.
+   * - Disallow the whole address to be longer than 254 characters.
+   *
+   * If this pattern does not satisfy your business needs, you can use `Validators.pattern()` to
+   * validate the value against a different pattern.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field matches a valid email pattern
+   *
+   * ```ts
+   * const control = new FormControl('bad@', Validators.email);
+   *
+   * console.log(control.errors); // {email: true}
+   * ```
+   *
+   * @returns An error map with the `email` property
+   * if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static email(control) {
+    return emailValidator(control);
+  }
+  /**
+   * @description
+   * Validator that requires the number of items in the control's value to be greater than or equal
+   * to the provided minimum length. This validator is also provided by default if you use
+   * the HTML5 `minlength` attribute. Note that the `minLength` validator is intended to be used
+   * only for types that have a numeric `length` or `size` property, such as strings, arrays or
+   * sets. The `minLength` validator logic is also not invoked for values when their `length` or
+   * `size` property is 0 (for example in case of an empty string or an empty array), to support
+   * optional controls. You can use the standard `required` validator if empty values should not be
+   * considered valid.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field has a minimum of 3 characters
+   *
+   * ```ts
+   * const control = new FormControl('ng', Validators.minLength(3));
+   *
+   * console.log(control.errors); // {minlength: {requiredLength: 3, actualLength: 2}}
+   * ```
+   *
+   * ```html
+   * <input minlength="5">
+   * ```
+   *
+   * @returns A validator function that returns an error map with the
+   * `minlength` property if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static minLength(minLength) {
+    return minLengthValidator(minLength);
+  }
+  /**
+   * @description
+   * Validator that requires the number of items in the control's value to be less than or equal
+   * to the provided maximum length. This validator is also provided by default if you use
+   * the HTML5 `maxlength` attribute. Note that the `maxLength` validator is intended to be used
+   * only for types that have a numeric `length` or `size` property, such as strings, arrays or
+   * sets.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field has maximum of 5 characters
+   *
+   * ```ts
+   * const control = new FormControl('Angular', Validators.maxLength(5));
+   *
+   * console.log(control.errors); // {maxlength: {requiredLength: 5, actualLength: 7}}
+   * ```
+   *
+   * ```html
+   * <input maxlength="5">
+   * ```
+   *
+   * @returns A validator function that returns an error map with the
+   * `maxlength` property if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static maxLength(maxLength) {
+    return maxLengthValidator(maxLength);
+  }
+  /**
+   * @description
+   * Validator that requires the control's value to match a regex pattern. This validator is also
+   * provided by default if you use the HTML5 `pattern` attribute.
+   *
+   * @usageNotes
+   *
+   * ### Validate that the field only contains letters or spaces
+   *
+   * ```ts
+   * const control = new FormControl('1', Validators.pattern('[a-zA-Z ]*'));
+   *
+   * console.log(control.errors); // {pattern: {requiredPattern: '^[a-zA-Z ]*$', actualValue: '1'}}
+   * ```
+   *
+   * ```html
+   * <input pattern="[a-zA-Z ]*">
+   * ```
+   *
+   * ### Pattern matching with the global or sticky flag
+   *
+   * `RegExp` objects created with the `g` or `y` flags that are passed into `Validators.pattern`
+   * can produce different results on the same input when validations are run consecutively. This is
+   * due to how the behavior of `RegExp.prototype.test` is
+   * specified in [ECMA-262](https://tc39.es/ecma262/#sec-regexpbuiltinexec)
+   * (`RegExp` preserves the index of the last match when the global or sticky flag is used).
+   * Due to this behavior, it is recommended that when using
+   * `Validators.pattern` you **do not** pass in a `RegExp` object with either the global or sticky
+   * flag enabled.
+   *
+   * ```ts
+   * // Not recommended (since the `g` flag is used)
+   * const controlOne = new FormControl('1', Validators.pattern(/foo/g));
+   *
+   * // Good
+   * const controlTwo = new FormControl('1', Validators.pattern(/foo/));
+   * ```
+   *
+   * @param pattern A regular expression to be used as is to test the values, or a string.
+   * If a string is passed, the `^` character is prepended and the `$` character is
+   * appended to the provided string (if not already present), and the resulting regular
+   * expression is used to test the values.
+   *
+   * @returns A validator function that returns an error map with the
+   * `pattern` property if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static pattern(pattern) {
+    return patternValidator(pattern);
+  }
+  /**
+   * @description
+   * Validator that performs no operation.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static nullValidator(control) {
+    return nullValidator(control);
+  }
+  static compose(validators) {
+    return compose(validators);
+  }
+  /**
+   * @description
+   * Compose multiple async validators into a single function that returns the union
+   * of the individual error objects for the provided control.
+   *
+   * @returns A validator function that returns an error map with the
+   * merged error objects of the async validators if the validation check fails, otherwise `null`.
+   *
+   * @see {@link /api/forms/AbstractControl#updateValueAndValidity updateValueAndValidity}
+   *
+   */
+  static composeAsync(validators) {
+    return composeAsync(validators);
+  }
+};
 function minValidator(min) {
   return (control) => {
     if (control.value == null || min == null) {
@@ -76358,6 +77253,7 @@ var ReactiveFormsModule = class _ReactiveFormsModule {
 })();
 
 // dist/fasten-design-kit/fesm2022/fasten-design-kit.mjs
+var import_email_spell_checker = __toESM(require_dist(), 1);
 function FdkIconComponent_Case_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275namespaceSVG();
@@ -76862,6 +77758,30 @@ function FdkInputComponent_Conditional_5_Template(rf, ctx) {
     \u0275\u0275property("id", ctx_r0.errorMessageId);
     \u0275\u0275advance();
     \u0275\u0275textInterpolate1(" ", ctx_r0.errorMessage, " ");
+  }
+}
+function FdkEmailSuggestionComponent_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "p", 1);
+    \u0275\u0275text(1, " Did you mean ");
+    \u0275\u0275elementStart(2, "button", 2);
+    \u0275\u0275listener("click", function FdkEmailSuggestionComponent_Conditional_2_Template_button_click_2_listener() {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r1.acceptSuggestion());
+    });
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275text(4, "? ");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275attribute("aria-label", "Use " + ctx_r1.suggestion + " as your email address");
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(ctx_r1.suggestion);
   }
 }
 function FdkLinkComponent_ng_template_0_Template(rf, ctx) {
@@ -78819,6 +79739,338 @@ var FdkInputComponent = class _FdkInputComponent {
     }],
     errorMessage: [{
       type: Input
+    }]
+  });
+})();
+var REGISTERED_TOP_LEVEL_DOMAINS = new Set(`
+  aaa aarp abb abbott abbvie abc able abogado abudhabi ac
+  academy accenture accountant accountants aco actor ad ads adult ae
+  aeg aero aetna af afl africa ag agakhan agency ai
+  aig airbus airforce airtel akdn al alibaba alipay allfinanz allstate
+  ally alsace alstom am amazon americanexpress americanfamily amex amfam amica
+  amsterdam analytics android anquan anz ao aol apartments app apple
+  aq aquarelle ar arab aramco archi army arpa art arte
+  as asda asia associates at athleta attorney au auction audi
+  audible audio auspost author auto autos aw aws ax axa
+  az azure ba baby baidu banamex band bank bar barcelona
+  barclaycard barclays barefoot bargains baseball basketball bauhaus bayern bb bbc
+  bbt bbva bcg bcn bd be beats beauty beer berlin
+  best bestbuy bet bf bg bh bharti bi bible bid
+  bike bing bingo bio biz bj black blackfriday blockbuster blog
+  bloomberg blue bm bms bmw bn bnpparibas bo boats boehringer
+  bofa bom bond boo book booking bosch bostik boston bot
+  boutique box br bradesco bridgestone broadway broker brother brussels bs
+  bt build builders business buy buzz bv bw by bz
+  bzh ca cab cafe cal call calvinklein cam camera camp
+  canon capetown capital capitalone car caravan cards care career careers
+  cars casa case cash casino cat catering catholic cba cbn
+  cbre cc cd center ceo cern cf cfa cfd cg
+  ch chanel channel charity chase chat cheap chintai christmas chrome
+  church ci cipriani circle cisco citadel citi citic city ck
+  cl claims cleaning click clinic clinique clothing cloud club clubmed
+  cm cn co coach codes coffee college cologne com commbank
+  community company compare computer comsec condos construction consulting contact contractors
+  cooking cool coop corsica country coupon coupons courses cpa cr
+  credit creditcard creditunion cricket crown crs cruise cruises cu cuisinella
+  cv cw cx cy cymru cyou cz dad dance data
+  date dating datsun day dclk dds de deal dealer deals
+  degree delivery dell deloitte delta democrat dental dentist desi design
+  dev dhl diamonds diet digital direct directory discount discover dish
+  diy dj dk dm dnp do docs doctor dog domains
+  dot download drive dtv dubai dupont durban dvag dvr dz
+  earth eat ec eco edeka edu education ee eg email
+  emerck energy engineer engineering enterprises epson equipment er ericsson erni
+  es esq estate et eu eurovision eus events exchange expert
+  exposed express extraspace fage fail fairwinds faith family fan fans
+  farm farmers fashion fast fedex feedback ferrari ferrero fi fidelity
+  fido film final finance financial fire firestone firmdale fish fishing
+  fit fitness fj fk flickr flights flir florist flowers fly
+  fm fo foo food football ford forex forsale forum foundation
+  fox fr free fresenius frl frogans frontier ftr fujitsu fun
+  fund furniture futbol fyi ga gal gallery gallo gallup game
+  games gap garden gay gb gbiz gd gdn ge gea
+  gent genting george gf gg ggee gh gi gift gifts
+  gives giving gl glass gle global globo gm gmail gmbh
+  gmo gmx gn godaddy gold goldpoint golf goodyear goog google
+  gop got gov gp gq gr grainger graphics gratis green
+  gripe grocery group gs gt gu gucci guge guide guitars
+  guru gw gy hair hamburg hangout haus hbo hdfc hdfcbank
+  health healthcare help here hermes hiphop hisamitsu hitachi hiv hk
+  hkt hm hn hockey holdings holiday homedepot homegoods homes homesense
+  honda horse hospital host hosting hot hotels hotmail house how
+  hr hsbc ht hu hughes hyatt hyundai ibm icbc ice
+  icu id ie ieee ifm ikano il im imamat imdb
+  immo immobilien in inc industries infiniti info ing ink institute
+  insurance insure int international intuit investments io ipiranga iq ir
+  irish is ismaili ist istanbul it itau itv jaguar java
+  jcb je jeep jetzt jewelry jio jll jm jmp jnj
+  jo jobs joburg jot joy jp jpmorgan jprs juegos kaufen
+  kddi ke kerryhotels kerryproperties kfh kg kh ki kia kids
+  kim kindle kitchen kiwi km kn koeln komatsu kosher kp
+  kpmg kpn kr krd kred kuokgroup kw ky kyoto kz
+  la lacaixa lamborghini lamer land landrover lanxess lasalle lat latino
+  latrobe law lawyer lb lc lds lease leclerc lefrak legal
+  lego lexus lgbt li lidl life lifeinsurance lifestyle lighting like
+  lilly limited limo lincoln link live living lk llc llp
+  loan loans locker locus lol london lotte lotto love lpl
+  lplfinancial lr ls lt ltd ltda lu lundbeck luxe luxury
+  lv ly ma madrid maif maison makeup man management mango
+  map market marketing markets marriott marshalls mattel mba mc mckinsey
+  md me med media meet melbourne meme memorial men menu
+  merck merckmsd mg mh miami microsoft mil mini mint mit
+  mitsubishi mk ml mlb mls mm mma mn mo mobi
+  mobile moda moe moi mom monash money monster mormon mortgage
+  moscow moto motorcycles mov movie mp mq mr ms msd
+  mt mtn mtr mu museum music mv mw mx my
+  mz na nab nagoya name navy nba nc ne nec
+  net netbank netflix network neustar new news next nextdirect nexus
+  nf nfl ng ngo nhk ni nico nike nikon ninja
+  nissan nissay nl no nokia norton now nowruz nowtv np
+  nr nra nrw ntt nu nyc nz obi observer office
+  okinawa olayan olayangroup ollo om omega one ong onl online
+  ooo open oracle orange org organic origins osaka otsuka ott
+  ovh pa page panasonic paris pars partners parts party pay
+  pccw pe pet pf pfizer pg ph pharmacy phd philips
+  phone photo photography photos physio pics pictet pictures pid pin
+  ping pink pioneer pizza pk pl place play playstation plumbing
+  plus pm pn pnc pohl poker politie porn post pr
+  praxi press prime pro prod productions prof progressive promo properties
+  property protection pru prudential ps pt pub pw pwc py
+  qa qpon quebec quest racing radio re read realestate realtor
+  realty recipes red redumbrella rehab reise reisen reit reliance ren
+  rent rentals repair report republican rest restaurant review reviews rexroth
+  rich richardli ricoh ril rio rip ro rocks rodeo rogers
+  room rs rsvp ru rugby ruhr run rw rwe ryukyu
+  sa saarland safe safety sakura sale salon samsclub samsung sandvik
+  sandvikcoromant sanofi sap sarl sas save saxo sb sbi sbs
+  sc scb schaeffler schmidt scholarships school schule schwarz science scot
+  sd se search seat secure security seek select sener services
+  seven sew sex sexy sfr sg sh shangrila sharp shell
+  shia shiksha shoes shop shopping shouji show si silk sina
+  singles site sj sk ski skin sky skype sl sling
+  sm smart smile sn sncf so soccer social softbank software
+  sohu solar solutions song sony soy spa space sport spot
+  sr srl ss st stada staples star statebank statefarm stc
+  stcgroup stockholm storage store stream studio study style su sucks
+  supplies supply support surf surgery suzuki sv swatch swiss sx
+  sy sydney systems sz tab taipei talk taobao target tatamotors
+  tatar tattoo tax taxi tc tci td tdk team tech
+  technology tel temasek tennis teva tf tg th thd theater
+  theatre tiaa tickets tienda tips tires tirol tj tjmaxx tjx
+  tk tkmaxx tl tm tmall tn to today tokyo tools
+  top toray toshiba total tours town toyota toys tr trade
+  trading training travel travelers travelersinsurance trust trv tt tube tui
+  tunes tushu tv tvs tw tz ua ubank ubs ug
+  uk unicom university uno uol ups us uy uz va
+  vacations vana vanguard vc ve vegas ventures verisign versicherung vet
+  vg vi viajes video vig viking villas vin vip virgin
+  visa vision viva vivo vlaanderen vn vodka volvo vote voting
+  voto voyage vu wales walmart walter wang wanggou watch watches
+  weather weatherchannel web webcam weber website wed wedding weibo weir
+  wf whoswho wien wiki williamhill win windows wine winners wme
+  woodside work works world wow ws wtc wtf xbox xerox
+  xin xn--11b4c3d xn--1ck2e1b xn--1qqw23a xn--2scrj9c xn--30rr7y xn--3bst00m xn--3ds443g xn--3e0b707e xn--3hcrj9c
+  xn--3pxu8k xn--42c2d9a xn--45br5cyl xn--45brj9c xn--45q11c xn--4dbrk0ce xn--4gbrim xn--54b7fta0cc xn--55qw42g xn--55qx5d
+  xn--5su34j936bgsg xn--5tzm5g xn--6frz82g xn--6qq986b3xl xn--80adxhks xn--80ao21a xn--80aqecdr1a xn--80asehdb xn--80aswg xn--8y0a063a
+  xn--90a3ac xn--90ae xn--90ais xn--9dbq2a xn--9et52u xn--9krt00a xn--b4w605ferd xn--bck1b9a5dre4c xn--c1avg xn--c2br7g
+  xn--cck2b3b xn--cckwcxetd xn--cg4bki xn--clchc0ea0b2g2a9gcd xn--czr694b xn--czrs0t xn--czru2d xn--d1acj3b xn--d1alf xn--e1a4c
+  xn--eckvdtc9d xn--efvy88h xn--fct429k xn--fhbei xn--fiq228c5hs xn--fiq64b xn--fiqs8s xn--fiqz9s xn--fjq720a xn--flw351e
+  xn--fpcrj9c3d xn--fzc2c9e2c xn--fzys8d69uvgm xn--g2xx48c xn--gckr3f0f xn--gecrj9c xn--gk3at1e xn--h2breg3eve xn--h2brj9c xn--h2brj9c8c
+  xn--hxt814e xn--i1b6b1a6a2e xn--imr513n xn--io0a7i xn--j1aef xn--j1amh xn--j6w193g xn--jlq480n2rg xn--jvr189m xn--kcrx77d1x4a
+  xn--kprw13d xn--kpry57d xn--kput3i xn--l1acc xn--lgbbat1ad8j xn--mgb9awbf xn--mgba3a3ejt xn--mgba3a4f16a xn--mgba7c0bbn0a xn--mgbaam7a8h
+  xn--mgbab2bd xn--mgbah1a3hjkrd xn--mgbai9azgqp6j xn--mgbayh7gpa xn--mgbbh1a xn--mgbbh1a71e xn--mgbc0a9azcg xn--mgbca7dzdo xn--mgbcpq6gpa1a xn--mgberp4a5d4ar
+  xn--mgbgu82a xn--mgbi4ecexp xn--mgbpl2fh xn--mgbt3dhd xn--mgbtx2b xn--mgbx4cd0ab xn--mix891f xn--mk1bu44c xn--mxtq1m xn--ngbc5azd
+  xn--ngbe9e0a xn--ngbrx xn--node xn--nqv7f xn--nqv7fs00ema xn--nyqy26a xn--o3cw4h xn--ogbpf8fl xn--otu796d xn--p1acf
+  xn--p1ai xn--pgbs0dh xn--pssy2u xn--q7ce6a xn--q9jyb4c xn--qcka1pmc xn--qxa6a xn--qxam xn--rhqv96g xn--rovu88b
+  xn--rvc1e0am3e xn--s9brj9c xn--ses554g xn--t60b56a xn--tckwe xn--tiq49xqyj xn--unup4y xn--vermgensberater-ctb xn--vermgensberatung-pwb xn--vhquv
+  xn--vuq861b xn--w4r85el8fhu5dnra xn--w4rs40l xn--wgbh1c xn--wgbl6a xn--xhq521b xn--xkc2al3hye2a xn--xkc2dl3a5ee0h xn--y9a3aq xn--yfro4i67o
+  xn--ygbi2ammx xn--zfr164b xxx xyz yachts yahoo yamaxun yandex ye yodobashi
+  yoga yokohama you youtube yt yun za zappos zara zero
+  zip zm zone zuerich zw
+`.trim().split(/\s+/));
+var PERSONAL_EMAIL_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "aol.com", "icloud.com", "live.com", "msn.com", "me.com", "comcast.net", "verizon.net", "att.net", "sbcglobal.net", "proton.me", "protonmail.com", "fastmail.com", "gmx.com", "mail.com"];
+var COMMON_ENDING_TYPOS = {
+  con: "com",
+  cmo: "com",
+  ocm: "com",
+  comm: "com"
+};
+function correctDomainEnding(domain) {
+  const labels = domain.split(".");
+  const ending = labels[labels.length - 1];
+  if (REGISTERED_TOP_LEVEL_DOMAINS.has(ending)) return domain;
+  const compoundPrefix = labels.length > 2 ? `${labels[labels.length - 2]}.` : "";
+  const compoundTargets = compoundPrefix ? import_email_spell_checker.POPULAR_TLDS.filter((tld) => tld.startsWith(compoundPrefix)) : [];
+  const suffix = compoundTargets.length ? `${compoundPrefix}${ending}` : ending;
+  const target = COMMON_ENDING_TYPOS[ending];
+  const transposedCompound = ending.length === 2 ? `${compoundPrefix}${ending[1]}${ending[0]}` : "";
+  const targets = compoundTargets.includes(transposedCompound) ? [transposedCompound] : compoundTargets.length ? compoundTargets : target ? [target] : import_email_spell_checker.POPULAR_TLDS;
+  const suggestion = (0, import_email_spell_checker.run)({
+    // Check only the suffix, so subdomains and the local part remain untouched.
+    email: `check@domain.${suffix}`,
+    domains: [],
+    secondLevelDomains: [],
+    topLevelDomains: targets
+  });
+  if (!suggestion) return domain;
+  const correctedSuffix = suggestion.domain.slice("domain.".length);
+  return domain.slice(0, -suffix.length) + correctedSuffix;
+}
+function getEmailDomainSuggestion(email) {
+  const value = email?.trim() || "";
+  if (value.length > 254) return void 0;
+  const parts = /^([^@\s]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i.exec(value);
+  if (!parts || parts[1].length > 64) return void 0;
+  const [, address, rawDomain] = parts;
+  const originalDomain = rawDomain.toLowerCase();
+  const labels = originalDomain.split(".");
+  if (labels.some((label) => label.startsWith("xn--") || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return void 0;
+  if (!/^[a-z]{2,}$/.test(labels[labels.length - 1])) return void 0;
+  const domain = correctDomainEnding(originalDomain);
+  const endingSuggestion = domain !== originalDomain ? `${address}@${domain}` : void 0;
+  if (PERSONAL_EMAIL_DOMAINS.includes(domain)) return endingSuggestion;
+  const ending = domain.split(".").pop();
+  const candidates = PERSONAL_EMAIL_DOMAINS.filter((candidate) => candidate.endsWith(`.${ending}`));
+  const matches = candidates.filter((candidate) => (0, import_email_spell_checker.run)({
+    email: `${address}@${domain}`,
+    domains: [candidate],
+    secondLevelDomains: [],
+    topLevelDomains: [],
+    domainThreshold: 2
+  })?.domain === candidate);
+  return matches.length === 1 ? `${address}@${matches[0]}` : endingSuggestion;
+}
+var FdkEmailSuggestionComponent = class _FdkEmailSuggestionComponent {
+  constructor(changeDetectorRef) {
+    this.changeDetectorRef = changeDetectorRef;
+    this.email = "";
+    this.disabled = false;
+    this.emailChange = new EventEmitter();
+    this.emailControl = new FormControl("", {
+      nonNullable: true,
+      validators: Validators.email
+    });
+  }
+  ngOnChanges(changes) {
+    this.cancelCheck();
+    this.suggestion = void 0;
+    if (this.disabled) return;
+    if (changes["email"]?.firstChange) {
+      this.checkEmail();
+    } else {
+      this.checkTimer = setTimeout(() => this.checkEmail(), 400);
+    }
+  }
+  checkEmail() {
+    this.cancelCheck();
+    this.emailControl.setValue(this.email?.trim() || "", {
+      emitEvent: false
+    });
+    this.suggestion = this.disabled || this.emailControl.invalid ? void 0 : getEmailDomainSuggestion(this.emailControl.value);
+    this.changeDetectorRef.markForCheck();
+  }
+  acceptSuggestion() {
+    if (this.disabled || !this.suggestion) return;
+    const email = this.suggestion;
+    this.cancelCheck();
+    this.suggestion = void 0;
+    this.emailChange.emit(email);
+  }
+  ngOnDestroy() {
+    this.cancelCheck();
+  }
+  cancelCheck() {
+    clearTimeout(this.checkTimer);
+    this.checkTimer = void 0;
+  }
+  static {
+    this.\u0275fac = function FdkEmailSuggestionComponent_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _FdkEmailSuggestionComponent)(\u0275\u0275directiveInject(ChangeDetectorRef));
+    };
+  }
+  static {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({
+      type: _FdkEmailSuggestionComponent,
+      selectors: [["fdk-email-suggestion"]],
+      hostBindings: function FdkEmailSuggestionComponent_HostBindings(rf, ctx) {
+        if (rf & 1) {
+          \u0275\u0275listener("focusout", function FdkEmailSuggestionComponent_focusout_HostBindingHandler() {
+            return ctx.checkEmail();
+          });
+        }
+      },
+      inputs: {
+        email: "email",
+        disabled: [2, "disabled", "disabled", booleanAttribute]
+      },
+      outputs: {
+        emailChange: "emailChange"
+      },
+      features: [\u0275\u0275NgOnChangesFeature],
+      ngContentSelectors: _c0,
+      decls: 3,
+      vars: 1,
+      consts: [["role", "status", "aria-live", "polite", "aria-atomic", "true"], [1, "fdk-email-suggestion", "fdk-type-paragraph-s"], ["type", "button", 1, "fdk-email-suggestion__action", 3, "click"]],
+      template: function FdkEmailSuggestionComponent_Template(rf, ctx) {
+        if (rf & 1) {
+          \u0275\u0275projectionDef();
+          \u0275\u0275projection(0);
+          \u0275\u0275elementStart(1, "div", 0);
+          \u0275\u0275template(2, FdkEmailSuggestionComponent_Conditional_2_Template, 5, 2, "p", 1);
+          \u0275\u0275elementEnd();
+        }
+        if (rf & 2) {
+          \u0275\u0275advance(2);
+          \u0275\u0275conditional(ctx.suggestion && !ctx.disabled ? 2 : -1);
+        }
+      },
+      styles: ["[_nghost-%COMP%]{display:block}.fdk-email-suggestion[_ngcontent-%COMP%]{margin:var(--fdk-spacing-xxs) 0 0;color:var(--fdk-color-text-secondary)}.fdk-email-suggestion__action[_ngcontent-%COMP%]{padding:0;border:0;border-radius:2px;background:transparent;color:var(--fdk-color-accent);font:inherit;text-decoration:underline;word-break:break-all;cursor:pointer}.fdk-email-suggestion__action[_ngcontent-%COMP%]:focus-visible{outline:2px solid currentColor;outline-offset:2px}"],
+      changeDetection: 0
+    });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(FdkEmailSuggestionComponent, [{
+    type: Component,
+    args: [{
+      selector: "fdk-email-suggestion",
+      standalone: true,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `<ng-content />
+<div role="status" aria-live="polite" aria-atomic="true">
+  @if (suggestion && !disabled) {
+    <p class="fdk-email-suggestion fdk-type-paragraph-s">
+      Did you mean
+      <button
+        type="button"
+        class="fdk-email-suggestion__action"
+        [attr.aria-label]="'Use ' + suggestion + ' as your email address'"
+        (click)="acceptSuggestion()"
+      >{{ suggestion }}</button>?
+    </p>
+  }
+</div>
+`,
+      styles: [":host{display:block}.fdk-email-suggestion{margin:var(--fdk-spacing-xxs) 0 0;color:var(--fdk-color-text-secondary)}.fdk-email-suggestion__action{padding:0;border:0;border-radius:2px;background:transparent;color:var(--fdk-color-accent);font:inherit;text-decoration:underline;word-break:break-all;cursor:pointer}.fdk-email-suggestion__action:focus-visible{outline:2px solid currentColor;outline-offset:2px}\n"]
+    }]
+  }], () => [{
+    type: ChangeDetectorRef
+  }], {
+    email: [{
+      type: Input
+    }],
+    disabled: [{
+      type: Input,
+      args: [{
+        transform: booleanAttribute
+      }]
+    }],
+    emailChange: [{
+      type: Output
+    }],
+    checkEmail: [{
+      type: HostListener,
+      args: ["focusout"]
     }]
   });
 })();
@@ -81818,7 +83070,7 @@ var TEST_IDENTITY_EMAILS = Object.freeze(Object.keys(TEST_IDENTITY_PHONE_NUMBERS
 function VaultProfileSigninComponent_ng_container_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275text(1, " Create an account with your email address to access your health records via Clear or ID.me. ");
+    \u0275\u0275text(1, " Create an account with your email address to access your health records via Clear. ");
     \u0275\u0275elementContainerEnd();
   }
 }
@@ -81827,19 +83079,19 @@ function VaultProfileSigninComponent_ng_template_6_Template(rf, ctx) {
     \u0275\u0275text(0, "Press continue to verify your identity.");
   }
 }
-function VaultProfileSigninComponent_ng_container_11_datalist_3_option_1_Template(rf, ctx) {
+function VaultProfileSigninComponent_ng_container_11_datalist_4_option_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "option", 18);
+    \u0275\u0275element(0, "option", 19);
   }
   if (rf & 2) {
     const testIdentityEmail_r4 = ctx.$implicit;
     \u0275\u0275property("value", testIdentityEmail_r4);
   }
 }
-function VaultProfileSigninComponent_ng_container_11_datalist_3_Template(rf, ctx) {
+function VaultProfileSigninComponent_ng_container_11_datalist_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "datalist", 16);
-    \u0275\u0275template(1, VaultProfileSigninComponent_ng_container_11_datalist_3_option_1_Template, 1, 1, "option", 17);
+    \u0275\u0275elementStart(0, "datalist", 17);
+    \u0275\u0275template(1, VaultProfileSigninComponent_ng_container_11_datalist_4_option_1_Template, 1, 1, "option", 18);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -81852,25 +83104,35 @@ function VaultProfileSigninComponent_ng_container_11_Template(rf, ctx) {
   if (rf & 1) {
     const _r2 = \u0275\u0275getCurrentView();
     \u0275\u0275elementContainerStart(0);
-    \u0275\u0275elementStart(1, "fdk-input", 14, 2);
-    \u0275\u0275twoWayListener("ngModelChange", function VaultProfileSigninComponent_ng_container_11_Template_fdk_input_ngModelChange_1_listener($event) {
+    \u0275\u0275elementStart(1, "fdk-email-suggestion", 14);
+    \u0275\u0275twoWayListener("emailChange", function VaultProfileSigninComponent_ng_container_11_Template_fdk_email_suggestion_emailChange_1_listener($event) {
       \u0275\u0275restoreView(_r2);
       const ctx_r2 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r2.existingVaultProfile.email, $event) || (ctx_r2.existingVaultProfile.email = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275listener("ngModelChange", function VaultProfileSigninComponent_ng_container_11_Template_fdk_input_ngModelChange_1_listener($event) {
+    \u0275\u0275elementStart(2, "fdk-input", 15, 2);
+    \u0275\u0275twoWayListener("ngModelChange", function VaultProfileSigninComponent_ng_container_11_Template_fdk_input_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r2);
+      const ctx_r2 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r2.existingVaultProfile.email, $event) || (ctx_r2.existingVaultProfile.email = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275listener("ngModelChange", function VaultProfileSigninComponent_ng_container_11_Template_fdk_input_ngModelChange_2_listener($event) {
       \u0275\u0275restoreView(_r2);
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.existingVaultProfile.email = $event.toLowerCase().trim());
     });
-    \u0275\u0275elementEnd();
-    \u0275\u0275template(3, VaultProfileSigninComponent_ng_container_11_datalist_3_Template, 2, 1, "datalist", 15);
+    \u0275\u0275elementEnd()();
+    \u0275\u0275template(4, VaultProfileSigninComponent_ng_container_11_datalist_4_Template, 2, 1, "datalist", 16);
     \u0275\u0275elementContainerEnd();
   }
   if (rf & 2) {
-    const email_r5 = \u0275\u0275reference(2);
+    const email_r5 = \u0275\u0275reference(3);
     const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275twoWayProperty("email", ctx_r2.existingVaultProfile.email);
+    \u0275\u0275property("disabled", ctx_r2.loading);
     \u0275\u0275advance();
     \u0275\u0275twoWayProperty("ngModel", ctx_r2.existingVaultProfile.email);
     \u0275\u0275property("list", ctx_r2.configService.systemConfig$.apiMode === ctx_r2.ApiMode.Test ? "test-identity-emails" : null)("minlength", 4)("required", true)("error", email_r5.invalid && (email_r5.dirty || email_r5.touched))("errorMessage", (email_r5.errors == null ? null : email_r5.errors["required"]) ? "Email is required." : (email_r5.errors == null ? null : email_r5.errors["minlength"]) ? "Email must be at least 4 characters long." : (email_r5.errors == null ? null : email_r5.errors["email"]) ? "Email must be a valid email address." : "");
@@ -81880,7 +83142,7 @@ function VaultProfileSigninComponent_ng_container_11_Template(rf, ctx) {
 }
 function VaultProfileSigninComponent_fdk_alert_12_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "fdk-alert", 19);
+    \u0275\u0275element(0, "fdk-alert", 20);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -82145,7 +83407,7 @@ var VaultProfileSigninComponent = class _VaultProfileSigninComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _VaultProfileSigninComponent, selectors: [["app-auth-signin"]], decls: 18, vars: 6, consts: [["cspInstructions", ""], ["vaultProfileForm", "ngForm"], ["email", "ngModel"], ["id", "step-signin", 1, "flex", "flex-1", "min-h-full", "flex-col"], [1, "mt-fdk-xxxl"], [1, "fdk-type-heading-2"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxxs"], [4, "ngIf", "ngIfElse"], [1, "mt-fdk-l", "flex", "flex-1", "flex-col", 3, "ngSubmit"], [4, "ngIf"], ["class", "mt-fdk-m mb-fdk-m", "variant", "error", "title", "We couldn't sign you in.", 3, "description", 4, "ngIf"], [1, "mt-auto"], ["type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], ["name", "email", "label", "Email address", "placeholder", "you@example.com", "type", "email", "autocomplete", "email", "email", "", 3, "ngModelChange", "ngModel", "list", "minlength", "required", "error", "errorMessage"], ["id", "test-identity-emails", 4, "ngIf"], ["id", "test-identity-emails"], [3, "value", 4, "ngFor", "ngForOf"], [3, "value"], ["variant", "error", "title", "We couldn't sign you in.", 1, "mt-fdk-m", "mb-fdk-m", 3, "description"]], template: function VaultProfileSigninComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _VaultProfileSigninComponent, selectors: [["app-auth-signin"]], decls: 18, vars: 6, consts: [["cspInstructions", ""], ["vaultProfileForm", "ngForm"], ["email", "ngModel"], ["id", "step-signin", 1, "flex", "flex-1", "min-h-full", "flex-col"], [1, "mt-fdk-xxxl"], [1, "fdk-type-heading-2"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxxs"], [4, "ngIf", "ngIfElse"], [1, "mt-fdk-l", "flex", "flex-1", "flex-col", 3, "ngSubmit"], [4, "ngIf"], ["class", "mt-fdk-m mb-fdk-m", "variant", "error", "title", "We couldn't sign you in.", 3, "description", 4, "ngIf"], [1, "mt-auto"], ["type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], [3, "emailChange", "email", "disabled"], ["name", "email", "label", "Email address", "placeholder", "you@example.com", "type", "email", "autocomplete", "email", "email", "", 3, "ngModelChange", "ngModel", "list", "minlength", "required", "error", "errorMessage"], ["id", "test-identity-emails", 4, "ngIf"], ["id", "test-identity-emails"], [3, "value", 4, "ngFor", "ngForOf"], [3, "value"], ["variant", "error", "title", "We couldn't sign you in.", 1, "mt-fdk-m", "mb-fdk-m", 3, "description"]], template: function VaultProfileSigninComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
         \u0275\u0275elementStart(0, "div", 3)(1, "div", 4)(2, "h2", 5);
@@ -82160,7 +83422,7 @@ var VaultProfileSigninComponent = class _VaultProfileSigninComponent {
           return \u0275\u0275resetView(ctx.signinSubmit());
         });
         \u0275\u0275elementStart(10, "div");
-        \u0275\u0275template(11, VaultProfileSigninComponent_ng_container_11_Template, 4, 7, "ng-container", 9);
+        \u0275\u0275template(11, VaultProfileSigninComponent_ng_container_11_Template, 5, 9, "ng-container", 9);
         \u0275\u0275elementEnd();
         \u0275\u0275template(12, VaultProfileSigninComponent_fdk_alert_12_Template, 1, 1, "fdk-alert", 10);
         \u0275\u0275elementStart(13, "div", 11)(14, "fdk-button", 12)(15, "span", 13);
@@ -82202,12 +83464,13 @@ var VaultProfileSigninComponent = class _VaultProfileSigninComponent {
       FdkSpinnerComponent,
       FdkAlertComponent,
       FdkButtonComponent,
-      FdkInputComponent
+      FdkInputComponent,
+      FdkEmailSuggestionComponent
     ], styles: ["\n\n[_nghost-%COMP%] {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n}\n/*# sourceMappingURL=vault-profile-signin.component.css.map */"] });
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(VaultProfileSigninComponent, { className: "VaultProfileSigninComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/vault-profile-signin/vault-profile-signin.component.ts", lineNumber: 34 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(VaultProfileSigninComponent, { className: "VaultProfileSigninComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/vault-profile-signin/vault-profile-signin.component.ts", lineNumber: 35 });
 })();
 
 // projects/fasten-connect-stitch-embed/src/app/services/vault-profile-signin-flow.service.ts
@@ -85400,16 +86663,16 @@ var CompleteComponent = class _CompleteComponent {
 })();
 
 // projects/fasten-connect-stitch-embed/src/app/pages/form-health-system-request/form-health-system-request.component.ts
-function FormHealthSystemRequestComponent_form_1_fdk_alert_17_Template(rf, ctx) {
+function FormHealthSystemRequestComponent_form_1_fdk_alert_18_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "fdk-alert", 23);
+    \u0275\u0275element(0, "fdk-alert", 24);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275property("description", ctx_r1.errorMsg);
   }
 }
-function FormHealthSystemRequestComponent_form_1_fdk_spinner_21_Template(rf, ctx) {
+function FormHealthSystemRequestComponent_form_1_fdk_spinner_22_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "fdk-spinner");
   }
@@ -85429,53 +86692,63 @@ function FormHealthSystemRequestComponent_form_1_Template(rf, ctx) {
     \u0275\u0275elementStart(6, "p", 11);
     \u0275\u0275text(7, " Sharing your email address and related information helps us prioritize your Health System. ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "div", 12)(9, "fdk-input", 13, 2);
-    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_9_listener($event) {
+    \u0275\u0275elementStart(8, "div", 12)(9, "fdk-email-suggestion", 13);
+    \u0275\u0275twoWayListener("emailChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_email_suggestion_emailChange_9_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formRequestHealthSystem.email, $event) || (ctx_r1.formRequestHealthSystem.email = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "fdk-input", 14, 3);
-    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_11_listener($event) {
+    \u0275\u0275elementStart(10, "fdk-input", 14, 2);
+    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_10_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.formRequestHealthSystem.email, $event) || (ctx_r1.formRequestHealthSystem.email = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(12, "fdk-input", 15, 3);
+    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_12_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formRequestHealthSystem.name, $event) || (ctx_r1.formRequestHealthSystem.name = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(13, "fdk-input", 15, 4);
-    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_13_listener($event) {
+    \u0275\u0275elementStart(14, "fdk-input", 16, 4);
+    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_14_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formRequestHealthSystem.website, $event) || (ctx_r1.formRequestHealthSystem.website = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "fdk-input", 16);
-    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_15_listener($event) {
+    \u0275\u0275elementStart(16, "fdk-input", 17);
+    \u0275\u0275twoWayListener("ngModelChange", function FormHealthSystemRequestComponent_form_1_Template_fdk_input_ngModelChange_16_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formRequestHealthSystem.street_address, $event) || (ctx_r1.formRequestHealthSystem.street_address = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(16, "div", 17);
-    \u0275\u0275template(17, FormHealthSystemRequestComponent_form_1_fdk_alert_17_Template, 1, 1, "fdk-alert", 18);
+    \u0275\u0275elementStart(17, "div", 18);
+    \u0275\u0275template(18, FormHealthSystemRequestComponent_form_1_fdk_alert_18_Template, 1, 1, "fdk-alert", 19);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(18, "div", 19)(19, "fdk-button", 20)(20, "span", 21);
-    \u0275\u0275template(21, FormHealthSystemRequestComponent_form_1_fdk_spinner_21_Template, 1, 0, "fdk-spinner", 22);
-    \u0275\u0275text(22, " Submit");
+    \u0275\u0275elementStart(19, "div", 20)(20, "fdk-button", 21)(21, "span", 22);
+    \u0275\u0275template(22, FormHealthSystemRequestComponent_form_1_fdk_spinner_22_Template, 1, 0, "fdk-spinner", 23);
+    \u0275\u0275text(23, " Submit");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
     const healthSystemRequestForm_r3 = \u0275\u0275reference(1);
-    const email_r4 = \u0275\u0275reference(10);
-    const name_r5 = \u0275\u0275reference(12);
-    const website_r6 = \u0275\u0275reference(14);
+    const email_r4 = \u0275\u0275reference(11);
+    const name_r5 = \u0275\u0275reference(13);
+    const website_r6 = \u0275\u0275reference(15);
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275advance(9);
+    \u0275\u0275twoWayProperty("email", ctx_r1.formRequestHealthSystem.email);
+    \u0275\u0275property("disabled", ctx_r1.loading);
+    \u0275\u0275advance();
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.formRequestHealthSystem.email);
     \u0275\u0275property("error", email_r4.invalid && (email_r4.dirty || email_r4.touched))("errorMessage", (email_r4.errors == null ? null : email_r4.errors["required"]) ? "Email is required." : (email_r4.errors == null ? null : email_r4.errors["email"]) ? "Email must be valid." : "");
     \u0275\u0275advance(2);
@@ -85497,15 +86770,15 @@ function FormHealthSystemRequestComponent_form_1_Template(rf, ctx) {
 function FormHealthSystemRequestComponent_ng_template_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r7 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 24)(1, "div");
-    \u0275\u0275element(2, "fdk-illustration", 25);
-    \u0275\u0275elementStart(3, "h2", 26);
+    \u0275\u0275elementStart(0, "div", 25)(1, "div");
+    \u0275\u0275element(2, "fdk-illustration", 26);
+    \u0275\u0275elementStart(3, "h2", 27);
     \u0275\u0275text(4, " Request received ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 27);
+    \u0275\u0275elementStart(5, "p", 28);
     \u0275\u0275text(6, " Thanks for letting us know. We'll notify you when this provider is available. ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 28)(8, "fdk-button", 29);
+    \u0275\u0275elementStart(7, "div", 29)(8, "fdk-button", 30);
     \u0275\u0275listener("click", function FormHealthSystemRequestComponent_ng_template_2_Template_fdk_button_click_8_listener() {
       \u0275\u0275restoreView(_r7);
       const ctx_r1 = \u0275\u0275nextContext();
@@ -85557,10 +86830,10 @@ var FormHealthSystemRequestComponent = class _FormHealthSystemRequestComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _FormHealthSystemRequestComponent, selectors: [["app-form-health-system-request"]], decls: 4, vars: 2, consts: [["requestSuccess", ""], ["healthSystemRequestForm", "ngForm"], ["email", "ngModel"], ["name", "ngModel"], ["website", "ngModel"], ["id", "step-request-form", 1, "flex", "min-h-0", "flex-1", "flex-col"], ["id", "request-form", "class", "flex flex-1 flex-col pt-6", 3, "ngSubmit", 4, "ngIf", "ngIfElse"], ["id", "request-form", 1, "flex", "flex-1", "flex-col", "pt-6", 3, "ngSubmit"], [1, "space-y-6"], ["id", "request-form-header", 1, "space-y-2"], [1, "fdk-type-heading-2", "text-fdk-primary"], [1, "fdk-type-paragraph", "text-fdk-secondary"], [1, "space-y-4"], ["id", "request-email", "name", "email", "label", "Your email address", "type", "email", "autocomplete", "email", "placeholder", "you@example.com", "required", "", "email", "", 3, "ngModelChange", "ngModel", "error", "errorMessage"], ["id", "request-healthsystem", "name", "name", "label", "Health system name", "type", "text", "placeholder", "Mayo Clinic, Cleveland Clinic, Kaiser Permanente", "required", "", 3, "ngModelChange", "ngModel", "minlength", "error", "errorMessage"], ["id", "request-website", "name", "website", "label", "Website", "type", "text", "placeholder", "www.mayoclinic.org", "required", "", 3, "ngModelChange", "ngModel", "minlength", "error", "errorMessage"], ["id", "request-address", "name", "street_address", "label", "Street Address", "type", "text", "placeholder", "123 Broadway, New York, NY", 3, "ngModelChange", "ngModel"], [1, "mt-fdk-s"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description", 4, "ngIf"], [1, "health-system-request-actions", "mt-auto", "pt-6"], ["id", "health-system-request-submit", "type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], [4, "ngIf"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description"], ["id", "request-success-animation", 1, "flex", "flex-1", "flex-col", "text-center", "mt-fdk-xxxl"], ["name", "success"], [1, "fdk-type-heading-2", "text-fdk-primary", "mt-fdk-l"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "health-system-request-success-actions", "mt-auto", "pt-6"], ["id", "health-system-request-done", "type", "button", "variant", "secondary", "width", "full", 3, "click"]], template: function FormHealthSystemRequestComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _FormHealthSystemRequestComponent, selectors: [["app-form-health-system-request"]], decls: 4, vars: 2, consts: [["requestSuccess", ""], ["healthSystemRequestForm", "ngForm"], ["email", "ngModel"], ["name", "ngModel"], ["website", "ngModel"], ["id", "step-request-form", 1, "flex", "min-h-0", "flex-1", "flex-col"], ["id", "request-form", "class", "flex flex-1 flex-col pt-6", 3, "ngSubmit", 4, "ngIf", "ngIfElse"], ["id", "request-form", 1, "flex", "flex-1", "flex-col", "pt-6", 3, "ngSubmit"], [1, "space-y-6"], ["id", "request-form-header", 1, "space-y-2"], [1, "fdk-type-heading-2", "text-fdk-primary"], [1, "fdk-type-paragraph", "text-fdk-secondary"], [1, "space-y-4"], [3, "emailChange", "email", "disabled"], ["id", "request-email", "name", "email", "label", "Your email address", "type", "email", "autocomplete", "email", "placeholder", "you@example.com", "required", "", "email", "", 3, "ngModelChange", "ngModel", "error", "errorMessage"], ["id", "request-healthsystem", "name", "name", "label", "Health system name", "type", "text", "placeholder", "Mayo Clinic, Cleveland Clinic, Kaiser Permanente", "required", "", 3, "ngModelChange", "ngModel", "minlength", "error", "errorMessage"], ["id", "request-website", "name", "website", "label", "Website", "type", "text", "placeholder", "www.mayoclinic.org", "required", "", 3, "ngModelChange", "ngModel", "minlength", "error", "errorMessage"], ["id", "request-address", "name", "street_address", "label", "Street Address", "type", "text", "placeholder", "123 Broadway, New York, NY", 3, "ngModelChange", "ngModel"], [1, "mt-fdk-s"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description", 4, "ngIf"], [1, "health-system-request-actions", "mt-auto", "pt-6"], ["id", "health-system-request-submit", "type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], [4, "ngIf"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description"], ["id", "request-success-animation", 1, "flex", "flex-1", "flex-col", "text-center", "mt-fdk-xxxl"], ["name", "success"], [1, "fdk-type-heading-2", "text-fdk-primary", "mt-fdk-l"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "health-system-request-success-actions", "mt-auto", "pt-6"], ["id", "health-system-request-done", "type", "button", "variant", "secondary", "width", "full", 3, "click"]], template: function FormHealthSystemRequestComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 5);
-        \u0275\u0275template(1, FormHealthSystemRequestComponent_form_1_Template, 23, 15, "form", 6);
+        \u0275\u0275template(1, FormHealthSystemRequestComponent_form_1_Template, 24, 17, "form", 6);
         \u0275\u0275elementEnd();
         \u0275\u0275template(2, FormHealthSystemRequestComponent_ng_template_2_Template, 10, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
       }
@@ -85585,35 +86858,36 @@ var FormHealthSystemRequestComponent = class _FormHealthSystemRequestComponent {
       FdkSpinnerComponent,
       FdkAlertComponent,
       FdkInputComponent,
+      FdkEmailSuggestionComponent,
       FdkButtonComponent,
       FdkIllustrationComponent
     ], styles: ["\n\n[_nghost-%COMP%] {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n}\n/*# sourceMappingURL=form-health-system-request.component.css.map */"] });
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FormHealthSystemRequestComponent, { className: "FormHealthSystemRequestComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/form-health-system-request/form-health-system-request.component.ts", lineNumber: 26 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FormHealthSystemRequestComponent, { className: "FormHealthSystemRequestComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/form-health-system-request/form-health-system-request.component.ts", lineNumber: 27 });
 })();
 
 // projects/fasten-connect-stitch-embed/src/app/pages/form-support-request/form-support-request.component.ts
 function FormSupportRequestComponent_form_1_fdk_alert_8_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "fdk-alert", 20);
+    \u0275\u0275element(0, "fdk-alert", 21);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275property("description", ctx_r1.signInWarningDescription);
   }
 }
-function FormSupportRequestComponent_form_1_fdk_alert_14_Template(rf, ctx) {
+function FormSupportRequestComponent_form_1_fdk_alert_15_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "fdk-alert", 21);
+    \u0275\u0275element(0, "fdk-alert", 22);
   }
   if (rf & 2) {
     const ctx_r1 = \u0275\u0275nextContext(2);
     \u0275\u0275property("description", ctx_r1.errorMsg);
   }
 }
-function FormSupportRequestComponent_form_1_fdk_spinner_18_Template(rf, ctx) {
+function FormSupportRequestComponent_form_1_fdk_spinner_19_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "fdk-spinner");
   }
@@ -85634,36 +86908,43 @@ function FormSupportRequestComponent_form_1_Template(rf, ctx) {
     \u0275\u0275text(7, " Sharing your email address helps us follow up with you directly. ");
     \u0275\u0275elementEnd()();
     \u0275\u0275template(8, FormSupportRequestComponent_form_1_fdk_alert_8_Template, 1, 1, "fdk-alert", 9);
-    \u0275\u0275elementStart(9, "div", 10)(10, "fdk-input", 11);
-    \u0275\u0275twoWayListener("ngModelChange", function FormSupportRequestComponent_form_1_Template_fdk_input_ngModelChange_10_listener($event) {
+    \u0275\u0275elementStart(9, "div", 10)(10, "fdk-email-suggestion", 11);
+    \u0275\u0275twoWayListener("emailChange", function FormSupportRequestComponent_form_1_Template_fdk_email_suggestion_emailChange_10_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formSupportRequest.email, $event) || (ctx_r1.formSupportRequest.email = $event);
       return \u0275\u0275resetView($event);
     });
-    \u0275\u0275elementEnd();
     \u0275\u0275elementStart(11, "fdk-input", 12);
     \u0275\u0275twoWayListener("ngModelChange", function FormSupportRequestComponent_form_1_Template_fdk_input_ngModelChange_11_listener($event) {
+      \u0275\u0275restoreView(_r1);
+      const ctx_r1 = \u0275\u0275nextContext();
+      \u0275\u0275twoWayBindingSet(ctx_r1.formSupportRequest.email, $event) || (ctx_r1.formSupportRequest.email = $event);
+      return \u0275\u0275resetView($event);
+    });
+    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(12, "fdk-input", 13);
+    \u0275\u0275twoWayListener("ngModelChange", function FormSupportRequestComponent_form_1_Template_fdk_input_ngModelChange_12_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formSupportRequest.healthsystem_name, $event) || (ctx_r1.formSupportRequest.healthsystem_name = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(12, "fdk-textarea", 13);
-    \u0275\u0275twoWayListener("ngModelChange", function FormSupportRequestComponent_form_1_Template_fdk_textarea_ngModelChange_12_listener($event) {
+    \u0275\u0275elementStart(13, "fdk-textarea", 14);
+    \u0275\u0275twoWayListener("ngModelChange", function FormSupportRequestComponent_form_1_Template_fdk_textarea_ngModelChange_13_listener($event) {
       \u0275\u0275restoreView(_r1);
       const ctx_r1 = \u0275\u0275nextContext();
       \u0275\u0275twoWayBindingSet(ctx_r1.formSupportRequest.request_content, $event) || (ctx_r1.formSupportRequest.request_content = $event);
       return \u0275\u0275resetView($event);
     });
     \u0275\u0275elementEnd()()();
-    \u0275\u0275elementStart(13, "div", 14);
-    \u0275\u0275template(14, FormSupportRequestComponent_form_1_fdk_alert_14_Template, 1, 1, "fdk-alert", 15);
+    \u0275\u0275elementStart(14, "div", 15);
+    \u0275\u0275template(15, FormSupportRequestComponent_form_1_fdk_alert_15_Template, 1, 1, "fdk-alert", 16);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "div", 16)(16, "fdk-button", 17)(17, "span", 18);
-    \u0275\u0275template(18, FormSupportRequestComponent_form_1_fdk_spinner_18_Template, 1, 0, "fdk-spinner", 19);
-    \u0275\u0275text(19, " Submit");
+    \u0275\u0275elementStart(16, "div", 17)(17, "fdk-button", 18)(18, "span", 19);
+    \u0275\u0275template(19, FormSupportRequestComponent_form_1_fdk_spinner_19_Template, 1, 0, "fdk-spinner", 20);
+    \u0275\u0275text(20, " Submit");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -85672,6 +86953,9 @@ function FormSupportRequestComponent_form_1_Template(rf, ctx) {
     \u0275\u0275advance(8);
     \u0275\u0275property("ngIf", ctx_r1.error || ctx_r1.error_description);
     \u0275\u0275advance(2);
+    \u0275\u0275twoWayProperty("email", ctx_r1.formSupportRequest.email);
+    \u0275\u0275property("disabled", ctx_r1.loading);
+    \u0275\u0275advance();
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.formSupportRequest.email);
     \u0275\u0275advance();
     \u0275\u0275twoWayProperty("ngModel", ctx_r1.formSupportRequest.healthsystem_name);
@@ -85688,15 +86972,15 @@ function FormSupportRequestComponent_form_1_Template(rf, ctx) {
 function FormSupportRequestComponent_ng_template_2_Template(rf, ctx) {
   if (rf & 1) {
     const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 22)(1, "div");
-    \u0275\u0275element(2, "fdk-illustration", 23);
+    \u0275\u0275elementStart(0, "div", 23)(1, "div");
+    \u0275\u0275element(2, "fdk-illustration", 24);
     \u0275\u0275elementStart(3, "h2", 7);
     \u0275\u0275text(4, "Issue received");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 24);
+    \u0275\u0275elementStart(5, "p", 25);
     \u0275\u0275text(6, " Thanks for letting us know. We'll be in touch once we have an update. ");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(7, "div", 25)(8, "fdk-button", 26);
+    \u0275\u0275elementStart(7, "div", 26)(8, "fdk-button", 27);
     \u0275\u0275listener("click", function FormSupportRequestComponent_ng_template_2_Template_fdk_button_click_8_listener() {
       \u0275\u0275restoreView(_r4);
       const ctx_r1 = \u0275\u0275nextContext();
@@ -85778,10 +87062,10 @@ var FormSupportRequestComponent = class _FormSupportRequestComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _FormSupportRequestComponent, selectors: [["app-form-support-request"]], inputs: { error: "error", error_description: "error_description", brand_id: "brand_id", portal_id: "portal_id", endpoint_id: "endpoint_id", org_connection_id: "org_connection_id", vault_profile_connection_id: "vault_profile_connection_id", external_id: "external_id", external_state: "external_state", request_id: "request_id" }, decls: 4, vars: 2, consts: [["requestSuccess", ""], ["supportRequestForm", "ngForm"], ["id", "step-request-form", 1, "flex", "min-h-0", "flex-1", "flex-col"], ["id", "request-form", "class", "flex flex-1 flex-col pt-6", 3, "ngSubmit", 4, "ngIf", "ngIfElse"], ["id", "request-form", 1, "flex", "flex-1", "flex-col", "pt-6", 3, "ngSubmit"], [1, "space-y-6"], ["id", "request-form-header", 1, "space-y-2"], [1, "fdk-type-heading-2", "text-fdk-primary"], [1, "fdk-type-paragraph", "text-fdk-secondary"], ["title", "We detected an issue during sign-in. These details will be included with your support request.", "variant", "warning", 3, "description", 4, "ngIf"], [1, "space-y-4"], ["name", "email", "label", "Your email address", "type", "email", "autocomplete", "email", "placeholder", "you@example.com", "required", "", 3, "ngModelChange", "ngModel"], ["name", "healthsystem_name", "label", "Health system name", "type", "text", "placeholder", "Mayo Clinic, Cleveland Clinic, Kaiser Permanente", "required", "", 3, "ngModelChange", "ngModel"], ["name", "request_content", "label", "Describe your technical issue", "placeholder", "Please provide as much detail as possible about the error. It helps us prioritize your issue.", "required", "", 3, "ngModelChange", "ngModel"], [1, "mt-fdk-s"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description", 4, "ngIf"], [1, "support-request-actions", "mt-auto", "pt-6"], ["id", "support-request-submit", "type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], [4, "ngIf"], ["title", "We detected an issue during sign-in. These details will be included with your support request.", "variant", "warning", 3, "description"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description"], ["id", "request-success-animation", 1, "flex", "flex-1", "flex-col", "pt-16", "text-center"], ["name", "success"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "support-request-success-actions", "mt-auto", "pt-6"], ["id", "support-request-done", "type", "button", "variant", "secondary", "width", "full", 3, "click"]], template: function FormSupportRequestComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _FormSupportRequestComponent, selectors: [["app-form-support-request"]], inputs: { error: "error", error_description: "error_description", brand_id: "brand_id", portal_id: "portal_id", endpoint_id: "endpoint_id", org_connection_id: "org_connection_id", vault_profile_connection_id: "vault_profile_connection_id", external_id: "external_id", external_state: "external_state", request_id: "request_id" }, decls: 4, vars: 2, consts: [["requestSuccess", ""], ["supportRequestForm", "ngForm"], ["id", "step-request-form", 1, "flex", "min-h-0", "flex-1", "flex-col"], ["id", "request-form", "class", "flex flex-1 flex-col pt-6", 3, "ngSubmit", 4, "ngIf", "ngIfElse"], ["id", "request-form", 1, "flex", "flex-1", "flex-col", "pt-6", 3, "ngSubmit"], [1, "space-y-6"], ["id", "request-form-header", 1, "space-y-2"], [1, "fdk-type-heading-2", "text-fdk-primary"], [1, "fdk-type-paragraph", "text-fdk-secondary"], ["title", "We detected an issue during sign-in. These details will be included with your support request.", "variant", "warning", 3, "description", 4, "ngIf"], [1, "space-y-4"], [3, "emailChange", "email", "disabled"], ["name", "email", "label", "Your email address", "type", "email", "autocomplete", "email", "placeholder", "you@example.com", "required", "", 3, "ngModelChange", "ngModel"], ["name", "healthsystem_name", "label", "Health system name", "type", "text", "placeholder", "Mayo Clinic, Cleveland Clinic, Kaiser Permanente", "required", "", 3, "ngModelChange", "ngModel"], ["name", "request_content", "label", "Describe your technical issue", "placeholder", "Please provide as much detail as possible about the error. It helps us prioritize your issue.", "required", "", 3, "ngModelChange", "ngModel"], [1, "mt-fdk-s"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description", 4, "ngIf"], [1, "support-request-actions", "mt-auto", "pt-6"], ["id", "support-request-submit", "type", "submit", "variant", "primary", "width", "full", 3, "disabled"], [1, "flex", "items-center", "justify-center", "gap-2"], [4, "ngIf"], ["title", "We detected an issue during sign-in. These details will be included with your support request.", "variant", "warning", 3, "description"], ["title", "We couldn't submit your request.", "variant", "error", 3, "description"], ["id", "request-success-animation", 1, "flex", "flex-1", "flex-col", "pt-16", "text-center"], ["name", "success"], [1, "fdk-type-paragraph", "text-fdk-secondary", "mt-fdk-xxs"], [1, "support-request-success-actions", "mt-auto", "pt-6"], ["id", "support-request-done", "type", "button", "variant", "secondary", "width", "full", 3, "click"]], template: function FormSupportRequestComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 2);
-        \u0275\u0275template(1, FormSupportRequestComponent_form_1_Template, 20, 7, "form", 3);
+        \u0275\u0275template(1, FormSupportRequestComponent_form_1_Template, 21, 9, "form", 3);
         \u0275\u0275elementEnd();
         \u0275\u0275template(2, FormSupportRequestComponent_ng_template_2_Template, 10, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor);
       }
@@ -85804,6 +87088,7 @@ var FormSupportRequestComponent = class _FormSupportRequestComponent {
       FdkSpinnerComponent,
       FdkAlertComponent,
       FdkInputComponent,
+      FdkEmailSuggestionComponent,
       FdkTextareaComponent,
       FdkButtonComponent,
       FdkIllustrationComponent
@@ -85811,7 +87096,7 @@ var FormSupportRequestComponent = class _FormSupportRequestComponent {
   }
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FormSupportRequestComponent, { className: "FormSupportRequestComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/form-support-request/form-support-request.component.ts", lineNumber: 26 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(FormSupportRequestComponent, { className: "FormSupportRequestComponent", filePath: "projects/fasten-connect-stitch-embed/src/app/pages/form-support-request/form-support-request.component.ts", lineNumber: 27 });
 })();
 
 // projects/fasten-connect-stitch-embed/src/app/auth-guards/is-authenticated-auth-guard.ts
